@@ -1,0 +1,145 @@
+{% extends 'pulse/base.html' %}
+{% load static %}
+
+{% block title %}@{{ profile_user.username }}'s Profile - Pulse{% endblock %}
+
+{% block content %}
+<div class="profile-page-wrapper">
+    
+    <!-- Profile Header Card -->
+    <div class="profile-header-card glass-card">
+        <!-- Cover Banner (Custom Color Background) -->
+        <div class="profile-cover" style="background: {{ profile_user.profile.cover_color }};">
+            {% if is_own_profile %}
+                <span class="cover-hint"><i class="fa-solid fa-wand-magic-sparkles"></i> Customize via edit</span>
+            {% endif %}
+        </div>
+
+        <div class="profile-meta-section">
+            <!-- Profile Avatar Overlap -->
+            <div class="profile-avatar-container">
+                <img src="{{ profile_user.profile.avatar_url }}" alt="{{ profile_user.username }}" id="profile-avatar-img" class="user-avatar-lg">
+            </div>
+
+            <!-- Profile Actions (Follow or Edit) -->
+            <div class="profile-actions">
+                {% if is_own_profile %}
+                    <button class="btn-secondary-pulse" onclick="openEditProfileModal()">
+                        <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+                    </button>
+                {% else %}
+                    <button class="btn-follow-toggle btn-follow-lg" data-username="{{ profile_user.username }}" onclick="toggleFollow(this)">
+                        {% if is_following %}
+                            Following
+                        {% else %}
+                            Follow
+                        {% endif %}
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- User Information -->
+        <div class="profile-user-info">
+            <h2 id="profile-display-username">@{{ profile_user.username }}</h2>
+            <p class="profile-bio" id="profile-display-bio">{{ profile_user.profile.bio|default:"No bio yet." }}</p>
+            
+            <div class="profile-details-row">
+                <span id="profile-display-location">
+                    {% if profile_user.profile.location %}
+                        <i class="fa-solid fa-location-dot"></i> {{ profile_user.profile.location }}
+                    {% endif %}
+                </span>
+                
+                <span id="profile-display-website">
+                    {% if profile_user.profile.website %}
+                        <i class="fa-solid fa-link"></i> <a href="{{ profile_user.profile.website }}" target="_blank">{{ profile_user.profile.website }}</a>
+                    {% endif %}
+                </span>
+            </div>
+
+            <!-- Profile Statistics Grid -->
+            <div class="profile-stats-row">
+                <div class="stat-item">
+                    <span class="count">{{ posts_count }}</span>
+                    <span class="label">Posts</span>
+                </div>
+                <div class="stat-item">
+                    <span class="count" id="profile-followers-count">{{ followers_count }}</span>
+                    <span class="label">Followers</span>
+                </div>
+                <div class="stat-item">
+                    <span class="count" id="profile-following-count">{{ following_count }}</span>
+                    <span class="label">Following</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Posts List -->
+    <div class="profile-posts-section">
+        <h3 class="section-title"><i class="fa-solid fa-grip"></i> Posts</h3>
+        <div class="posts-list">
+            {% for post in posts %}
+                {% include "pulse/post_card.html" with post=post %}
+            {% empty %}
+                <div class="empty-state glass-card">
+                    <i class="fa-solid fa-camera-retro empty-icon"></i>
+                    <h3>No posts yet</h3>
+                    <p>This user hasn't posted anything on Pulse yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if is_own_profile %}
+        <!-- Edit Profile Modal overlay -->
+        <div class="modal-overlay hidden" id="edit-profile-modal">
+            <div class="modal-content glass-card animate-zoom">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-user-gear"></i> Edit Profile</h3>
+                    <button class="btn-close-modal" onclick="closeEditProfileModal()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <form id="edit-profile-form" enctype="multipart/form-data" onsubmit="submitProfileEdit(event)">
+                    
+                    <div class="form-group">
+                        <label for="id_bio">Bio</label>
+                        <textarea id="id_bio" name="bio" rows="3" placeholder="Tell us about yourself...">{{ profile_user.profile.bio }}</textarea>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="id_location">Location</label>
+                            <input type="text" id="id_location" name="location" value="{{ profile_user.profile.location }}" placeholder="e.g. Neo-Tokyo, Japan">
+                        </div>
+                        <div class="form-group">
+                            <label for="id_website">Website</label>
+                            <input type="url" id="id_website" name="website" value="{{ profile_user.profile.website }}" placeholder="e.g. https://mywebsite.com">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="id_cover_color">Cover Color / Gradient</label>
+                            <div class="color-picker-wrapper">
+                                <input type="color" id="id_cover_color" name="cover_color" value="{{ profile_user.profile.cover_color }}">
+                                <input type="text" id="id_cover_color_hex" value="{{ profile_user.profile.cover_color }}" oninput="syncColorPicker(this.value)">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="id_avatar">Avatar Image</label>
+                            <input type="file" id="id_avatar" name="avatar" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn-secondary-pulse" onclick="closeEditProfileModal()">Cancel</button>
+                        <button type="submit" class="btn-primary-pulse">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

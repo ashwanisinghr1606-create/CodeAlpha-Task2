@@ -1,0 +1,133 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Pulse - Connect, Share, Vibe{% endblock %}</title>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="{% static 'pulse/css/style.css' %}">
+</head>
+<body class="dark-theme">
+    
+    <!-- Global Decorative Background Gradient Orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="app-container">
+        {% if user.is_authenticated %}
+            <!-- Left Sidebar Navigation -->
+            <aside class="sidebar-left">
+                <div class="brand-logo">
+                    <a href="{% url 'feed' %}">
+                        <i class="fa-solid fa-bolt pulse-icon"></i>
+                        <span>Pulse</span>
+                    </a>
+                </div>
+                
+                <nav class="nav-menu">
+                    <a href="{% url 'feed' %}" class="nav-item {% if request.resolver_match.url_name == 'feed' and not search_query %}active{% endif %}">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="{% url 'feed' %}?search=1" class="nav-item {% if search_query or 'search' in request.GET %}active{% endif %}">
+                        <i class="fa-solid fa-compass"></i>
+                        <span>Explore</span>
+                    </a>
+                    <a href="{% url 'profile' username=user.username %}" class="nav-item {% if request.resolver_match.url_name == 'profile' and request.resolver_match.kwargs.username == user.username %}active{% endif %}">
+                        <i class="fa-solid fa-user"></i>
+                        <span>Profile</span>
+                    </a>
+                </nav>
+
+                <div class="sidebar-user-card">
+                    <img src="{{ user.profile.avatar_url }}" alt="{{ user.username }}" class="user-avatar-sm">
+                    <div class="user-meta">
+                        <div class="user-name-title">{{ user.username }}</div>
+                        <a href="{% url 'logout' %}" class="btn-logout"><i class="fa-solid fa-right-from-bracket"></i> Log Out</a>
+                    </div>
+                </div>
+            </aside>
+        {% endif %}
+
+        <!-- Central Feed / Content Column -->
+        <main class="main-content {% if not user.is_authenticated %}full-width{% endif %}">
+            {% block content %}
+            {% endblock %}
+        </main>
+
+        {% if user.is_authenticated %}
+            <!-- Right Sidebar: Search, User Stats & Suggestions -->
+            <aside class="sidebar-right">
+                <!-- Search Bar -->
+                <div class="search-box-container">
+                    <form action="{% url 'feed' %}" method="GET" class="search-form">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" name="search" placeholder="Search people..." value="{{ search_query|default:'' }}" class="search-input">
+                        {% if search_query %}
+                            <a href="{% url 'feed' %}" class="clear-search"><i class="fa-solid fa-xmark"></i></a>
+                        {% endif %}
+                    </form>
+                </div>
+
+                <!-- Suggestions Panel -->
+                <div class="suggestions-panel glass-card">
+                    <h3>Who to Follow</h3>
+                    <div class="suggestions-list">
+                        {% for suggestion in suggestions %}
+                            <div class="suggestion-item" id="suggestion-{{ suggestion.username }}">
+                                <a href="{% url 'profile' username=suggestion.username %}" class="suggestion-link">
+                                    <img src="{{ suggestion.profile.avatar_url }}" alt="{{ suggestion.username }}" class="user-avatar-sm">
+                                    <div class="suggestion-info">
+                                        <span class="user-name">@{{ suggestion.username }}</span>
+                                        <span class="user-bio-preview">{{ suggestion.profile.bio|truncatechars:35|default:"No bio yet" }}</span>
+                                    </div>
+                                </a>
+                                <button class="btn-follow-toggle btn-follow-sm" data-username="{{ suggestion.username }}" onclick="toggleFollow(this)">
+                                    Follow
+                                </button>
+                            </div>
+                        {% empty %}
+                            <p class="empty-state-text">No recommendations left!</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Quick Stats Panel -->
+                <div class="stats-panel glass-card">
+                    <div class="stats-header">
+                        <img src="{{ user.profile.avatar_url }}" alt="{{ user.username }}" class="user-avatar-md">
+                        <h4>@{{ user.username }}</h4>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-num">{{ user.posts.count }}</span>
+                            <span class="stat-label">Posts</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-num" id="current-user-followers-count">{{ user.follower_relations.count }}</span>
+                            <span class="stat-label">Followers</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-num" id="current-user-following-count">{{ user.following_relations.count }}</span>
+                            <span class="stat-label">Following</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        {% endif %}
+    </div>
+
+    <!-- JavaScript Bundle -->
+    <script src="{% static 'pulse/js/app.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends 'pulse/base.html' %}
+{% load static %}
+
+{% block title %}Login - Pulse{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card glass-card animate-fade-in">
+        <div class="auth-header">
+            <div class="logo-box">
+                <i class="fa-solid fa-bolt pulse-logo"></i>
+            </div>
+            <h2>Welcome Back</h2>
+            <p>Connect with the pulse of the web.</p>
+        </div>
+
+        {% if error %}
+            <div class="auth-error-alert">
+                <i class="fa-solid fa-triangle-exclamation"></i> <span>{{ error }}</span>
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}" class="auth-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="username"><i class="fa-regular fa-user"></i> Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn-primary-pulse btn-block">
+                <span>Sign In</span> <i class="fa-solid fa-right-to-bracket"></i>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>New to Pulse? <a href="{% url 'register' %}" class="link-highlight">Create an account</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

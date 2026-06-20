@@ -1,0 +1,126 @@
+{% extends 'pulse/base.html' %}
+{% load static %}
+
+{% block title %}Feed - Pulse{% endblock %}
+
+{% block content %}
+<div class="feed-page-wrapper">
+    
+    {% if search_query or 'search' in request.GET %}
+        <!-- Search Results View -->
+        <div class="feed-header glass-card">
+            <h2>Explore People</h2>
+            <p>Showing search results for: <span class="highlight-text">"{{ search_query }}"</span></p>
+        </div>
+
+        <div class="search-results-list">
+            {% for user_result in search_users %}
+                <div class="user-search-card glass-card">
+                    <div class="user-info">
+                        <img src="{{ user_result.profile.avatar_url }}" alt="{{ user_result.username }}" class="user-avatar-md">
+                        <div class="meta">
+                            <h4><a href="{% url 'profile' username=user_result.username %}">@{{ user_result.username }}</a></h4>
+                            <p class="bio-text">{{ user_result.profile.bio|default:"No bio yet." }}</p>
+                            <span class="location-text">
+                                {% if user_result.profile.location %}
+                                    <i class="fa-solid fa-location-dot"></i> {{ user_result.profile.location }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn-follow-toggle btn-follow-md" data-username="{{ user_result.username }}" onclick="toggleFollow(this)">
+                            {% if user_result in user.following_relations.all %}
+                                Following
+                            {% else %}
+                                Follow
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state glass-card">
+                    <i class="fa-solid fa-user-slash empty-icon"></i>
+                    <h3>No users found</h3>
+                    <p>Try searching for a different username or bio keyword.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <!-- Standard Feed View -->
+        
+        <!-- Post Creator Composer -->
+        <div class="post-composer glass-card">
+            <form id="create-post-form" enctype="multipart/form-data" onsubmit="submitPost(event)">
+                <div class="composer-header">
+                    <img src="{{ user.profile.avatar_url }}" alt="{{ user.username }}" class="user-avatar-md">
+                    <textarea name="content" placeholder="What's vibing today, @{{ user.username }}?" rows="3" required></textarea>
+                </div>
+                
+                <!-- Image Preview Area -->
+                <div id="post-image-preview-container" class="hidden">
+                    <img id="post-image-preview" src="#" alt="Post upload preview">
+                    <button type="button" class="btn-remove-preview" onclick="clearImageUpload()"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <div class="composer-footer">
+                    <div class="composer-tools">
+                        <label for="post-image-input" class="btn-tool-icon" title="Add Image">
+                            <i class="fa-regular fa-image"></i>
+                            <span>Image</span>
+                        </label>
+                        <input type="file" id="post-image-input" name="image" accept="image/*" class="hidden" onchange="previewPostImage(this)">
+                    </div>
+                    <button type="submit" class="btn-primary-pulse">
+                        <span>Post</span> <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Feed Filter Tabs -->
+        <div class="feed-tabs glass-card">
+            <button class="feed-tab active" data-target="global-feed-container" onclick="switchFeedTab(this)">
+                <i class="fa-solid fa-earth-americas"></i> Global Feed
+            </button>
+            <button class="feed-tab" data-target="following-feed-container" onclick="switchFeedTab(this)">
+                <i class="fa-solid fa-users"></i> Following
+            </button>
+        </div>
+
+        <!-- Feed Collections -->
+        <div id="feed-containers-wrapper">
+            
+            <!-- 1. Global Feed Container -->
+            <div id="global-feed-container" class="feed-container">
+                {% for post in global_posts %}
+                    {% include "pulse/post_card.html" with post=post %}
+                {% empty %}
+                    <div class="empty-state glass-card">
+                        <i class="fa-solid fa-pencil empty-icon animate-pulse"></i>
+                        <h3>Nothing to see here yet</h3>
+                        <p>Be the first one to create a post and start the conversation!</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- 2. Following Feed Container -->
+            <div id="following-feed-container" class="feed-container hidden">
+                {% for post in following_posts %}
+                    {% include "pulse/post_card.html" with post=post %}
+                {% empty %}
+                    <div class="empty-state glass-card">
+                        <i class="fa-solid fa-user-plus empty-icon"></i>
+                        <h3>Following Feed is empty</h3>
+                        <p>Follow other people in the global feed or recommendations to view their updates here!</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'pulse/base.html' %}
+{% load static %}
+
+{% block title %}Register - Pulse{% endblock %}
+
+{% block content %}
+<div class="auth-page-wrapper">
+    <div class="auth-card glass-card animate-fade-in">
+        <div class="auth-header">
+            <div class="logo-box">
+                <i class="fa-solid fa-bolt pulse-logo"></i>
+            </div>
+            <h2>Join Pulse</h2>
+            <p>Share your ideas, connect with people, feel the vibe.</p>
+        </div>
+
+        {% if error %}
+            <div class="auth-error-alert">
+                <i class="fa-solid fa-triangle-exclamation"></i> <span>{{ error }}</span>
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'register' %}" class="auth-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="username"><i class="fa-regular fa-user"></i> Username</label>
+                <input type="text" id="username" name="username" placeholder="Choose a username" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="email"><i class="fa-regular fa-envelope"></i> Email Address</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required autocomplete="email">
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <input type="password" id="password" name="password" placeholder="Create password" required autocomplete="new-password">
+                </div>
+
+                <div class="form-group">
+                    <label for="password_confirm"><i class="fa-solid fa-shield"></i> Confirm</label>
+                    <input type="password" id="password_confirm" name="password_confirm" placeholder="Confirm password" required autocomplete="new-password">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary-pulse btn-block">
+                <span>Create Account</span> <i class="fa-solid fa-user-plus"></i>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{% url 'login' %}" class="link-highlight">Sign In</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

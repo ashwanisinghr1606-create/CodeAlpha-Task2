@@ -1,0 +1,63 @@
+<div class="post-card glass-card" id="post-{{ post.id }}">
+    <!-- Post Header -->
+    <div class="post-card-header">
+        <a href="{% url 'profile' username=post.author.username %}" class="author-link">
+            <img src="{{ post.author.profile.avatar_url }}" alt="{{ post.author.username }}" class="user-avatar-md">
+            <div class="author-meta">
+                <span class="author-name">@{{ post.author.username }}</span>
+                <span class="post-time">{{ post.created_at|date:"M d, Y, g:i A" }}</span>
+            </div>
+        </a>
+    </div>
+
+    <!-- Post Body -->
+    <div class="post-card-body">
+        <p class="post-text-content">{{ post.content|linebreaksbr }}</p>
+        {% if post.image %}
+            <div class="post-media-container">
+                <img src="{{ post.image.url }}" alt="Post attachment" class="post-media-img" onclick="openMediaModal(this.src)">
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Post Action Buttons -->
+    <div class="post-card-footer">
+        <button class="btn-action btn-like {% if user in post.likes.all %}active{% endif %}" onclick="toggleLike(this, {{ post.id }})">
+            <i class="fa-{% if user in post.likes.all %}solid{% else %}regular{% endif %} fa-heart icon-heart"></i>
+            <span class="count">{{ post.likes_count }}</span>
+        </button>
+        
+        <button class="btn-action btn-comment" onclick="toggleCommentsDrawer({{ post.id }})">
+            <i class="fa-regular fa-comment icon-comment"></i>
+            <span class="count" id="comment-count-{{ post.id }}">{{ post.comments_count }}</span>
+        </button>
+    </div>
+
+    <!-- Post Comments Drawer -->
+    <div class="post-comments-drawer hidden" id="comments-drawer-{{ post.id }}">
+        <hr class="divider">
+        
+        <div class="comments-list" id="comments-list-{{ post.id }}">
+            {% for comment in post.comments.all %}
+                <div class="comment-item">
+                    <img src="{{ comment.author.profile.avatar_url }}" alt="{{ comment.author.username }}" class="user-avatar-xs">
+                    <div class="comment-bubble">
+                        <div class="comment-meta">
+                            <span class="comment-author">@{{ comment.author.username }}</span>
+                            <span class="comment-time">{{ comment.created_at|date:"M d, g:i A" }}</span>
+                        </div>
+                        <p class="comment-text">{{ comment.content }}</p>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="no-comments-placeholder" id="no-comments-{{ post.id }}">No comments yet. Start the conversation!</p>
+            {% endfor %}
+        </div>
+
+        <form class="comment-composer-form" data-post-id="{{ post.id }}" onsubmit="submitComment(event, {{ post.id }})">
+            <img src="{{ user.profile.avatar_url }}" alt="{{ user.username }}" class="user-avatar-xs">
+            <input type="text" name="content" placeholder="Write a comment..." required autocomplete="off">
+            <button type="submit" class="btn-comment-submit"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+    </div>
+</div>
